@@ -18,11 +18,22 @@ on:
         description: "Channel message or rollback confirmation (e.g., 'Go.')"
         required: true
         type: string
+      channel_id:
+        description: "Optional Slack channel ID for ChatOps reply"
+        required: false
+        default: ""
+        type: string
+      thread_ts:
+        description: "Optional Slack thread timestamp"
+        required: false
+        default: ""
+        type: string
 
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
   issues: write
-  actions: read
+  actions: write
 
 jobs:
   chatops:
@@ -31,6 +42,8 @@ jobs:
       requester: ${{ github.event.client_payload.requester || inputs.requester }}
       association: ${{ github.event.client_payload.association || inputs.association || 'MEMBER' }}
       message: ${{ github.event.client_payload.message || inputs.message }}
+      channel_id: ${{ github.event.client_payload.channel_id || inputs.channel_id || '' }}
+      thread_ts: ${{ github.event.client_payload.thread_ts || inputs.thread_ts || '' }}
       platform_repo: Adithya-Meda/sdlc-central-hub
       platform_ref: main
     secrets: inherit

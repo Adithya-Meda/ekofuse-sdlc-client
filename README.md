@@ -25,4 +25,8 @@ docker compose -f deploy/docker-compose.yml up --build
 
 ## AI SDLC Governance
 
-Configured via a single file: `.github/sdlc-config.yml` (backed by `Adithya-Meda/sdlc-central-hub`). Notice this repo has no `.github/copilot-instructions.md` by design, so central fallback standards (`default-engineering-standards.md`) apply automatically until a repo-level file is added.
+Governed by [`Adithya-Meda/sdlc-central-hub`](https://github.com/Adithya-Meda/sdlc-central-hub) via `.github/sdlc-config.yml` (Copilot-only engine), repository memory in `.github/copilot-instructions.md`, PR review policy in `.github/REVIEW.md`, domain skills in `.github/skills/*/SKILL.md`, and Stage 6 bands in `.github/bands.yaml`.
+
+- **Stage 1–2 (Plan & Design):** Capture intent with `.github/ISSUE_TEMPLATE/intent.yml` or `/intent` / `/research` / `/design`, or push `intent/*.md` to auto-generate a `documentation/features/*-spec.md` + `*-plan.md` PR via `sdlc-intent-design.yml`.
+- **Stage 3–4 (Build & Test):** `/approve` commits the plan, `/implement` writes code, runs unit tests (`npm test`), runs `code-simplifier` and fresh-context `verifier`, and CI verifies UI CSP/asset wiring (`ui_visual_check.py`) plus continuous evals (`sdlc-agent-evals.yml`).
+- **Stage 5–6 (Deploy & Maintain):** Dual-mode production approval gates (`CODEOWNERS` + Environment protection), staging rollback rehearsal, hourly Western Electric control bands (`sdlc-closed-loop.yml`), and Slack/GitHub ChatOps (`sdlc-chatops.yml`) writing post-mortems to `lessons/`.

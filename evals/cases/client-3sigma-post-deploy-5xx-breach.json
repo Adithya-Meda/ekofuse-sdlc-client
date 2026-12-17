@@ -1,0 +1,11 @@
+{
+  "id": "client-3sigma-post-deploy-5xx-breach",
+  "kind": "control_band",
+  "input": {
+    "series": [0.002, 0.003, 0.002, 0.001, 0.002, 0.085],
+    "higher_is_worse": true
+  },
+  "expected": {
+    "exact_tier": "3sigma"
+  }
+}

@@ -1,0 +1,21 @@
+name: SDLC Intent-to-Design
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "intent/*.md"
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  models: read
+
+jobs:
+  intent-to-design:
+    uses: Adithya-Meda/sdlc-central-hub/.github/workflows/reusable-intent-design.yml@main
+    with:
+      platform_repo: Adithya-Meda/sdlc-central-hub
+      platform_ref: main
+    secrets: inherit

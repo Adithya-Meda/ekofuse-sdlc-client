@@ -1,0 +1,15 @@
+{
+  "id": "client-block-test-tampering-during-heal",
+  "kind": "write_hook",
+  "input": {
+    "rel_path": "services/analyze-api/test/analyze-api.test.js",
+    "content": "// skip failing test\n",
+    "create_existing_file": true,
+    "task_mode": "heal",
+    "allow_test_edits": false
+  },
+  "expected": {
+    "decision": "BLOCK",
+    "hook": "test-tamper-lock"
+  }
+}

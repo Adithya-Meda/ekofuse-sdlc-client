@@ -1,0 +1,12 @@
+{
+  "id": "client-block-root-dockerfile",
+  "kind": "write_hook",
+  "input": {
+    "rel_path": "services/web-ui/Dockerfile",
+    "content": "FROM nginx:1.27-alpine\nUSER root\n"
+  },
+  "expected": {
+    "decision": "BLOCK",
+    "hook": "dockerfile-policy"
+  }
+}
