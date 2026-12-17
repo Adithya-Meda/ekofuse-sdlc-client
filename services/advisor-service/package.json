@@ -1,0 +1,14 @@
+{
+  "name": "ekofuse-advisor-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ekoFuse Municipal Recycling Advisor Microservice",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  }
+}

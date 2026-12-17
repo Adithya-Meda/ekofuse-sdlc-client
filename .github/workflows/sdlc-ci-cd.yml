@@ -1,0 +1,33 @@
+name: SDLC CI/CD
+
+on:
+  push:
+    branches: [main, master, develop, staging, "release/*", "hotfix/*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      approve_production:
+        description: "Set true to authorize production rollout (Dual-Mode Gate)"
+        type: boolean
+        default: false
+      rehearse_staging_rollback:
+        description: "Set true to run staging rollback rehearsal after deploy"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  security-events: write
+  id-token: write
+  packages: write
+
+jobs:
+  sdlc:
+    uses: Adithya-Meda/sdlc-central-hub/.github/workflows/reusable-sdlc-orchestrator.yml@main
+    with:
+      platform_repo: Adithya-Meda/sdlc-central-hub
+      platform_ref: main
+      approve_production: ${{ inputs.approve_production || false }}
+      rehearse_staging_rollback: ${{ inputs.rehearse_staging_rollback || github.event_name == 'push' }}
+    secrets: inherit

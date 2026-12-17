@@ -1,0 +1,9 @@
+node_modules/
+.env
+*.log
+coverage/
+.sdlc-agent-output.md
+**/.terraform/
+*.tfstate
+*.tfstate.*
+

@@ -1,0 +1,19 @@
+name: SDLC Stage 6 Closed-Loop Control-Band Monitor
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+jobs:
+  closed-loop:
+    uses: Adithya-Meda/sdlc-central-hub/.github/workflows/reusable-closed-loop.yml@main
+    with:
+      platform_repo: Adithya-Meda/sdlc-central-hub
+      platform_ref: main
+    secrets: inherit

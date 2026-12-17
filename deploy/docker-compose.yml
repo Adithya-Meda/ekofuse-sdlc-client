@@ -1,0 +1,67 @@
+services:
+  vision-service:
+    build:
+      context: ../services/vision-service
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8081"
+    environment:
+      PORT: "8081"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  advisor-service:
+    build:
+      context: ../services/advisor-service
+      dockerfile: Dockerfile
+    ports:
+      - "8082:8082"
+    environment:
+      PORT: "8082"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  analyze-api:
+    build:
+      context: ../services/analyze-api
+      dockerfile: Dockerfile
+    depends_on:
+      - vision-service
+      - advisor-service
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      VISION_SERVICE_URL: http://vision-service:8081
+      ADVISOR_SERVICE_URL: http://advisor-service:8082
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  web-ui:
+    build:
+      context: ../services/web-ui
+      dockerfile: Dockerfile
+    depends_on:
+      - analyze-api
+    ports:
+      - "3000:8080"
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

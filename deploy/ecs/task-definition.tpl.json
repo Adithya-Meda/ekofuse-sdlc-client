@@ -1,0 +1,79 @@
+{
+  "family": "__FAMILY__",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "__EXECUTION_ROLE_ARN__",
+  "taskRoleArn": "__TASK_ROLE_ARN__",
+  "containerDefinitions": [
+    {
+      "name": "vision-service",
+      "image": "__ECR_REGISTRY__/ekofuse-vision-service:__IMAGE_TAG__",
+      "essential": true,
+      "readonlyRootFilesystem": true,
+      "portMappings": [{ "containerPort": 8081, "protocol": "tcp" }],
+      "environment": [{ "name": "PORT", "value": "8081" }],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/ekofuse",
+          "awslogs-region": "__AWS_REGION__",
+          "awslogs-stream-prefix": "__ENV__-vision"
+        }
+      }
+    },
+    {
+      "name": "advisor-service",
+      "image": "__ECR_REGISTRY__/ekofuse-advisor-service:__IMAGE_TAG__",
+      "essential": true,
+      "readonlyRootFilesystem": true,
+      "portMappings": [{ "containerPort": 8082, "protocol": "tcp" }],
+      "environment": [{ "name": "PORT", "value": "8082" }],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/ekofuse",
+          "awslogs-region": "__AWS_REGION__",
+          "awslogs-stream-prefix": "__ENV__-advisor"
+        }
+      }
+    },
+    {
+      "name": "analyze-api",
+      "image": "__ECR_REGISTRY__/ekofuse-analyze-api:__IMAGE_TAG__",
+      "essential": true,
+      "readonlyRootFilesystem": true,
+      "portMappings": [{ "containerPort": 8083, "protocol": "tcp" }],
+      "environment": [
+        { "name": "PORT", "value": "8083" },
+        { "name": "VISION_SERVICE_URL", "value": "http://127.0.0.1:8081" },
+        { "name": "ADVISOR_SERVICE_URL", "value": "http://127.0.0.1:8082" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/ekofuse",
+          "awslogs-region": "__AWS_REGION__",
+          "awslogs-stream-prefix": "__ENV__-api"
+        }
+      }
+    },
+    {
+      "name": "web-ui",
+      "image": "__ECR_REGISTRY__/ekofuse-web-ui:__IMAGE_TAG__",
+      "essential": true,
+      "readonlyRootFilesystem": false,
+      "portMappings": [{ "containerPort": 8080, "protocol": "tcp" }],
+      "environment": [{ "name": "API_UPSTREAM", "value": "http://127.0.0.1:8083" }],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/ekofuse",
+          "awslogs-region": "__AWS_REGION__",
+          "awslogs-stream-prefix": "__ENV__-web"
+        }
+      }
+    }
+  ]
+}

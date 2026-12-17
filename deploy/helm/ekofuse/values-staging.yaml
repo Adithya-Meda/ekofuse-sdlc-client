@@ -1,0 +1,16 @@
+services:
+  web-ui:
+    replicas: 1
+  analyze-api:
+    replicas: 1
+  vision-service:
+    replicas: 1
+  advisor-service:
+    replicas: 1
+
+ingress:
+  host: staging.ekofuse.local
+
+autoscaling:
+  minReplicas: 1
+  maxReplicas: 3

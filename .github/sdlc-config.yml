@@ -1,0 +1,91 @@
+version: 1
+autonomy_mode: assist
+ai_engine: copilot
+
+runners:
+  default: ubuntu-latest
+
+branching:
+  strategy: github_flow
+  default_branch: auto
+  commit_style: conventional
+  fallback_rule: feature
+  watched_branch_patterns:
+    - "**"
+    - "!wip/*"
+  rules:
+    feature:
+      branch: "feature_v1.0.{next_patch}"
+      target_base: "auto"
+    bugfix:
+      branch: "efix/{id}-{slug}"
+      target_base: "auto"
+    hotfix:
+      branch: "hotfix/{id}-{slug}"
+      target_base: "auto"
+    release:
+      branch: "release/{id}"
+      target_base: "auto"
+
+build:
+  stack: node-microservices
+  services:
+    - name: analyze-api
+      image_name: ekofuse-analyze-api
+      path: services/analyze-api
+      dockerfile: services/analyze-api/Dockerfile
+      test_cmd: "npm test"
+    - name: vision-service
+      image_name: ekofuse-vision-service
+      path: services/vision-service
+      dockerfile: services/vision-service/Dockerfile
+      test_cmd: "npm test"
+    - name: advisor-service
+      image_name: ekofuse-advisor-service
+      path: services/advisor-service
+      dockerfile: services/advisor-service/Dockerfile
+      test_cmd: "npm test"
+    - name: web-ui
+      image_name: ekofuse-web-ui
+      path: services/web-ui
+      dockerfile: services/web-ui/Dockerfile
+
+security_and_quality:
+  managed_tools:
+    - trivy
+    - gitleaks
+  watch_workflows:
+    - "*"
+  fail_on_severity: HIGH
+
+ghas:
+  enabled: true
+  auto_triage_dependabot: true
+  auto_heal_dependabot_prs: true
+  auto_fix_code_scanning: true
+  secret_scanning_action: escalate_only
+
+guardrails:
+  max_heal_attempts: 2
+  require_plan_approval: true
+  kill_switch_label: ai-paused
+  protected_paths:
+    - "deploy/helm/ekofuse/templates/ingress-hpa-netpol.yaml"
+
+deployment:
+  runtime: ecs_fargate
+  aws_region: us-east-1
+  ecs_cluster_name: ekofuse-cluster
+  ecs_staging_service: ekofuse-staging
+  ecs_production_service: ekofuse-production
+  ecs_task_definition_template: deploy/ecs/task-definition.tpl.json
+  chart_path: deploy/helm/ekofuse
+  environments:
+    - name: staging
+      auto_deploy: true
+      manual_approval: false
+      branch_patterns: ["main", "master", "develop", "release/*"]
+    - name: production
+      auto_deploy: false
+      manual_approval: true
+      branch_patterns: ["main", "master", "release/*"]

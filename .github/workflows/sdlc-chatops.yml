@@ -1,0 +1,36 @@
+name: SDLC Stage 6 ChatOps First-Responder
+
+on:
+  repository_dispatch:
+    types: [chatops-incident]
+  workflow_dispatch:
+    inputs:
+      requester:
+        description: "Incident channel requester username"
+        required: true
+        type: string
+      association:
+        description: "GitHub association (OWNER, MEMBER, NONE)"
+        required: false
+        default: "OWNER"
+        type: string
+      message:
+        description: "Channel message or rollback confirmation (e.g., 'Go.')"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+jobs:
+  chatops:
+    uses: Adithya-Meda/sdlc-central-hub/.github/workflows/reusable-chatops.yml@main
+    with:
+      requester: ${{ github.event.client_payload.requester || inputs.requester }}
+      association: ${{ github.event.client_payload.association || inputs.association || 'MEMBER' }}
+      message: ${{ github.event.client_payload.message || inputs.message }}
+      platform_repo: Adithya-Meda/sdlc-central-hub
+      platform_ref: main
+    secrets: inherit

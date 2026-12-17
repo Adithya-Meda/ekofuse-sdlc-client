@@ -1,0 +1,16 @@
+services:
+  web-ui:
+    replicas: 3
+  analyze-api:
+    replicas: 3
+  vision-service:
+    replicas: 3
+  advisor-service:
+    replicas: 3
+
+ingress:
+  host: ekofuse.example.com
+
+autoscaling:
+  minReplicas: 3
+  maxReplicas: 10

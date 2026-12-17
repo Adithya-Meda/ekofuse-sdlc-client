@@ -1,0 +1,14 @@
+{
+  "name": "ekofuse-analyze-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ekoFuse Analyze API Gateway & Request Orchestrator",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  }
+}

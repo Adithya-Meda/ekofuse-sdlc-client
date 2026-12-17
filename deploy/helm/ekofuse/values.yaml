@@ -1,0 +1,75 @@
+image:
+  registry: ghcr.io/adithya-meda
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+services:
+  web-ui:
+    replicas: 2
+    port: 8080
+    imageName: ekofuse-web-ui
+    runAsUser: 101
+    runAsGroup: 101
+    writableTmpfs: true
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 128Mi
+  analyze-api:
+    replicas: 2
+    port: 8080
+    imageName: ekofuse-analyze-api
+    runAsUser: 10001
+    runAsGroup: 10001
+    writableTmpfs: false
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
+  vision-service:
+    replicas: 2
+    port: 8081
+    imageName: ekofuse-vision-service
+    runAsUser: 10001
+    runAsGroup: 10001
+    writableTmpfs: false
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
+  advisor-service:
+    replicas: 2
+    port: 8082
+    imageName: ekofuse-advisor-service
+    runAsUser: 10001
+    runAsGroup: 10001
+    writableTmpfs: false
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
+
+ingress:
+  enabled: true
+  className: nginx
+  host: ekofuse.local
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 75
+
+geminiSecretName: ekofuse-secrets

@@ -1,0 +1,25 @@
+name: SDLC Continuous Agent Evals
+
+on:
+  pull_request:
+    paths:
+      - ".github/copilot-instructions.md"
+      - ".github/REVIEW.md"
+      - ".github/skills/**"
+      - ".github/bands.yaml"
+      - "evals/**"
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  agent-evals:
+    uses: Adithya-Meda/sdlc-central-hub/.github/workflows/reusable-agent-evals.yml@main
+    with:
+      platform_repo: Adithya-Meda/sdlc-central-hub
+      platform_ref: main
+      min_pass_rate: "1.0"
+    secrets: inherit

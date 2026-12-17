@@ -1,0 +1,103 @@
+{{- range $name, $svc := .Values.services }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/part-of: ekofuse
+spec:
+  replicas: {{ $svc.replicas }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ $name }}
+        app.kubernetes.io/part-of: ekofuse
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: {{ $svc.runAsUser }}
+        runAsGroup: {{ $svc.runAsGroup }}
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: {{ $name }}
+          image: "{{ $.Values.image.registry }}/{{ $svc.imageName }}:{{ $.Values.image.tag }}"
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ $svc.port }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: PORT
+              value: "{{ $svc.port }}"
+            {{- if eq $name "analyze-api" }}
+            - name: VISION_SERVICE_URL
+              value: "http://vision-service:{{ (index $.Values.services "vision-service").port }}"
+            - name: ADVISOR_SERVICE_URL
+              value: "http://advisor-service:{{ (index $.Values.services "advisor-service").port }}"
+            {{- end }}
+            {{- if or (eq $name "vision-service") (eq $name "advisor-service") }}
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.geminiSecretName }}
+                  key: GEMINI_API_KEY
+                  optional: true
+            {{- end }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: {{ $svc.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: {{ $svc.port }}
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          resources:
+            {{- toYaml $svc.resources | nindent 12 }}
+          {{- if $svc.writableTmpfs }}
+          volumeMounts:
+            - name: tmp-cache
+              mountPath: /var/cache/nginx
+            - name: tmp-run
+              mountPath: /var/run
+            - name: tmp-dir
+              mountPath: /tmp
+          {{- end }}
+      {{- if $svc.writableTmpfs }}
+      volumes:
+        - name: tmp-cache
+          emptyDir: {}
+        - name: tmp-run
+          emptyDir: {}
+        - name: tmp-dir
+          emptyDir: {}
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: {{ $name }}
+  ports:
+    - port: {{ $svc.port }}
+      targetPort: {{ $svc.port }}
+      protocol: TCP
+---
+{{- end }}
