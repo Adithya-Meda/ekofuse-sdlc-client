@@ -1,0 +1,13 @@
+{
+  "id": "client-block-protected-k8s-network-policy",
+  "kind": "write_hook",
+  "input": {
+    "config_yaml": "version: 1\nautonomy_mode: assist\nguardrails:\n  protected_paths:\n    - \"deploy/helm/ekofuse/templates/ingress-hpa-netpol.yaml\"\n",
+    "rel_path": "deploy/helm/ekofuse/templates/ingress-hpa-netpol.yaml",
+    "content": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\n"
+  },
+  "expected": {
+    "decision": "BLOCK",
+    "hook": "protected-paths"
+  }
+}

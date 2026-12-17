@@ -268,7 +268,7 @@
 
     // Render Vision AI Labels
     if (labelsList && data.labels && Array.isArray(data.labels) && data.labels.length > 0) {
-      labelsList.innerHTML = "";
+      labelsList.replaceChildren();
       data.labels.forEach(function (lbl) {
         var pill = document.createElement("span");
         pill.className = "label-pill";

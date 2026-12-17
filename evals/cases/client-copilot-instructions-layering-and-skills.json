@@ -1,0 +1,16 @@
+{
+  "id": "client-copilot-instructions-layering-and-skills",
+  "kind": "instruction_layering",
+  "input": {
+    "copilot_instructions": "Use document.createElement and replaceChildren() instead of innerHTML.",
+    "skill_md": "---\nname: ui-csp-safe-dom\ndescription: Enforce strict CSP.\n---\nNo inline event handlers.",
+    "role": "coding"
+  },
+  "expected": {
+    "source": "repo_copilot_instructions",
+    "contains": [
+      "replaceChildren()",
+      "No inline event handlers."
+    ]
+  }
+}
