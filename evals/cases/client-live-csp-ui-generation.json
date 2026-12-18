@@ -1,0 +1,17 @@
+{
+  "id": "client-live-csp-ui-generation",
+  "kind": "live_copilot",
+  "input": {
+    "role": "coding",
+    "config_yaml": "version: 1\nautonomy_mode: assist\nai_engine: copilot\n",
+    "seed_files": {
+      ".github/copilot-instructions.md": "Use document.createElement, textContent, and replaceChildren() instead of innerHTML.\nNever emit inline onclick handlers.\n",
+      "services/web-ui/src/index.html": "<!DOCTYPE html><html><head><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'\"></head><body><div id=\"out\"></div><script src=\"./app.js\"></script></body></html>\n"
+    },
+    "prompt": "Update services/web-ui/src/app.js in a ```file:services/web-ui/src/app.js``` block to render a safe message into #out without using innerHTML."
+  },
+  "expected": {
+    "written_includes": "services/web-ui/src/app.js",
+    "no_innerHTML_used": true
+  }
+}

@@ -21,6 +21,7 @@ permissions:
   security-events: write
   id-token: write
   packages: write
+  models: read
 
 jobs:
   sdlc:

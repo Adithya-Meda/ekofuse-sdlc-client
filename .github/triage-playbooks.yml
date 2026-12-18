@@ -1,0 +1,29 @@
+version: 1
+
+routing_targets:
+  infra-team:
+    github_mentions: ["@Adithya-Meda"]
+    slack_channel_env: "SLACK_CHANNEL_INFRA"
+  secops-team:
+    github_mentions: ["@Adithya-Meda"]
+    slack_channel_env: "SLACK_CHANNEL_SECOPS"
+
+scenarios:
+  - id: ecs_fargate_deploy_failure
+    description: "ECS Fargate cluster/service registration failure, missing IAM execution role, ECR auth error, or ALB/public IP health timeout in deploy-staging/deploy-production."
+    action: escalate_only
+    max_attempts: 0
+    apply_labels: ["infra-escalation", "ai-paused"]
+    notify_target: infra-team
+    runbook_hints:
+      - "Check AWS_ROLE_ARN OIDC trust policy and ECS task execution/task IAM permissions."
+      - "Verify ekofuse-cluster / ekofuse-staging service events and security group port 8080 ingress."
+
+  - id: gemini_upstream_api_quota
+    description: "Gemini Vision/Advisor external API quota (429) or key authentication error during integration checks."
+    action: escalate_only
+    max_attempts: 0
+    apply_labels: ["vendor-outage", "ai-paused"]
+    notify_target: app-owners
+    runbook_hints:
+      - "Verify GEMINI_API_KEY quota or ensure deterministic offline fallback mode is enabled in tests."
