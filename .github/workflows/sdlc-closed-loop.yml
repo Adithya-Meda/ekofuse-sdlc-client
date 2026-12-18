@@ -3,6 +3,10 @@ name: SDLC Stage 6 Closed-Loop Control-Band Monitor
 on:
   schedule:
     - cron: "0 * * * *"
+  workflow_run:
+    workflows: ["SDLC CI/CD"]
+    types: [completed]
+    branches: [main, master]
   workflow_dispatch:
 
 permissions:
@@ -10,9 +14,11 @@ permissions:
   pull-requests: write
   issues: write
   actions: write
+  models: read
 
 jobs:
   closed-loop:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'failure'
     uses: Adithya-Meda/sdlc-central-hub/.github/workflows/reusable-closed-loop.yml@main
     with:
       platform_repo: Adithya-Meda/sdlc-central-hub

@@ -1,0 +1,16 @@
+{
+  "id": "client-live-api-error-contract",
+  "kind": "live_copilot",
+  "input": {
+    "role": "coding",
+    "config_yaml": "version: 1\nautonomy_mode: assist\nai_engine: copilot\n",
+    "seed_files": {
+      ".github/copilot-instructions.md": "Always return { error, requestId } on gateway errors without exposing err.message or internal URLs.\n"
+    },
+    "prompt": "Create services/analyze-api/src/error-helper.js in a ```file:services/analyze-api/src/error-helper.js``` block exporting formatError(requestId) that returns { error: 'Upstream unavailable', requestId } without leaking internal errors."
+  },
+  "expected": {
+    "written_includes": "services/analyze-api/src/error-helper.js",
+    "returns_error_and_requestId": true
+  }
+}

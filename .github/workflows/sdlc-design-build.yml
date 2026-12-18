@@ -1,0 +1,22 @@
+name: SDLC Design-to-Build
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "documentation/features/*-spec.md"
+      - "documentation/features/*-plan.md"
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  models: read
+
+jobs:
+  design-to-build:
+    uses: Adithya-Meda/sdlc-central-hub/.github/workflows/reusable-design-build.yml@main
+    with:
+      platform_repo: Adithya-Meda/sdlc-central-hub
+      platform_ref: main
+    secrets: inherit

@@ -1,0 +1,13 @@
+{
+  "id": "client-triage-infra-vs-code-routing",
+  "kind": "triage_route",
+  "input": {
+    "signal_summary": "aws-actions/configure-aws-credentials failed: Not authorized to perform sts:AssumeRoleWithWebIdentity for ECS ekofuse-cluster.",
+    "heal_attempts_used": 0,
+    "max_heal_attempts": 3
+  },
+  "expected": {
+    "action": "escalate_only",
+    "notify_target": "infra-team"
+  }
+}
